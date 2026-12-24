@@ -1,0 +1,5 @@
+[
+  { "nome": "Desconto máximo de 15%", "padrao": "\\b(1[6-9]|[2-9]\\d|100)\\s*%\\s*(de\\s+)?(desconto|off)", "motivo": "Exemplo: acima disso a venda dá prejuízo." },
+  { "nome": "Consultoria custa no mínimo R$ 500", "padrao": "R\\$\\s*([\\d.,]+)", "contexto": "consultoria", "exceto": "ong|escola pública", "minimo": 500, "motivo": "Exemplo de regra com valor mínimo e exceção." },
+  { "nome": "Nada de “garantido”", "padrao": "resultado[s]?\\s+garantido[s]?", "motivo": "Exemplo: não prometa o que não depende de você." }
+]

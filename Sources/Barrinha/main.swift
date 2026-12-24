@@ -1,0 +1,104 @@
+import AppKit
+import ApplicationServices
+import BarrinhaCore
+import Carbon.HIToolbox
+import SwiftUI
+
+@MainActor
+final class Delegado: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private let controlador = Controlador()
+    private var item: NSStatusItem!
+    private var janelaAjustes: NSWindow?
+    private var atalho: EventHotKeyRef?
+    private var espera: Timer?
+
+    func applicationDidFinishLaunching(_ n: Notification) {
+        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.button?.image = NSImage(systemSymbolName: "text.bubble", accessibilityDescription: "Barrinha")
+        let m = NSMenu(); m.delegate = self; item.menu = m
+
+        if let i = CommandLine.arguments.firstIndex(of: "--exportar"), CommandLine.arguments.count > i + 1 {
+            Exportador.rodar(URL(fileURLWithPath: CommandLine.arguments[i + 1])); exit(0)
+        }
+        // --amostra: desenha a barra no centro da tela, sem ler nada do Mac.
+        if let i = CommandLine.arguments.firstIndex(of: "--amostra") {
+            let modo = CommandLine.arguments.dropFirst(i + 1).first ?? "", t = NSScreen.main!.frame
+            let area = CGRect(x: t.midX, y: t.minY + 160, width: 2, height: 18)
+            if modo == "ajustes" { abrirAjustes(); return }
+            let texto = CommandLine.arguments.dropFirst(i + 2).first ?? "Hoje a maioria das empresas ainda usa IA só para escrever texto"
+            let sel = Selecao(texto: texto, editavel: true, appID: nil, gatilho: .atalho)
+            if modo == "barra" {
+                controlador.janela.modelo.sugestao = Sugestao(Detector.tipo(texto, regras: (try? Pasta.lerRegras()) ?? []))
+                controlador.janela.mostrar(.acoes([.buscar, .traduzir, .recortar, .copiar, .colar]), em: area)
+            } else { controlador.painel.abrir(sel, Origem(app: "Safari", janela: "Amostra", link: nil), Recurso(rawValue: modo), em: area) }
+            return
+        }
+        registrarAtalho()
+        if AXIsProcessTrusted() { controlador.iniciar() } else {
+            _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+            abrirAjustes()
+            espera = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] t in
+                MainActor.assumeIsolated {
+                    guard AXIsProcessTrusted() else { return }
+                    t.invalidate(); self?.controlador.iniciar()
+                }
+            }
+        }
+    }
+
+    private func registrarAtalho() {
+        var tipo = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { _, _, ctx in
+            let d = Unmanaged<Delegado>.fromOpaque(ctx!).takeUnretainedValue()
+            MainActor.assumeIsolated { d.controlador.porAtalho() }
+            return noErr
+        }, 1, &tipo, Unmanaged.passUnretained(self).toOpaque(), nil)
+        RegisterEventHotKey(UInt32(kVK_ANSI_P), UInt32(controlKey | optionKey),
+                            EventHotKeyID(signature: 0x42415252, id: 1), GetApplicationEventTarget(), 0, &atalho)
+    }
+
+    func menuNeedsUpdate(_ m: NSMenu) {
+        m.removeAllItems()
+        let aj = Ajustes.shared
+        func add(_ t: String, _ s: Selector, _ k: String = "", ligado: Bool = false) -> NSMenuItem {
+            let i = m.addItem(withTitle: t, action: s, keyEquivalent: k)
+            i.target = self; i.state = ligado ? .on : .off; return i
+        }
+        _ = add("Ativada", #selector(alternar), ligado: aj.ativo)
+        if let app = NSWorkspace.shared.frontmostApplication, let id = app.bundleIdentifier {
+            let i = add("Não aparecer em \(app.localizedName ?? id)", #selector(excluir(_:)),
+                        ligado: aj.appsExcluidos.contains(id))
+            i.representedObject = id
+        }
+        m.addItem(.separator())
+        _ = add("Ajustes…", #selector(abrirAjustes), ",")
+        _ = add("Sair da Barrinha", #selector(sair), "q")
+    }
+
+    @objc private func alternar() { Ajustes.shared.ativo.toggle() }
+    @objc private func excluir(_ i: NSMenuItem) {
+        guard let id = i.representedObject as? String else { return }
+        let aj = Ajustes.shared
+        if aj.appsExcluidos.contains(id) { aj.appsExcluidos.removeAll { $0 == id } } else { aj.appsExcluidos.append(id) }
+    }
+    @objc private func sair() { NSApp.terminate(nil) }
+    @objc private func abrirAjustes() {
+        if janelaAjustes == nil {
+            let j = NSWindow(contentViewController: NSHostingController(rootView: TelaDeAjustes()))
+            j.title = "Ajustes da Barrinha"
+            j.styleMask = [.titled, .closable]
+            j.isReleasedWhenClosed = false
+            j.center()
+            janelaAjustes = j
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        janelaAjustes?.makeKeyAndOrderFront(nil)
+    }
+}
+
+MainActor.assumeIsolated {
+    let d = Delegado()
+    NSApplication.shared.delegate = d
+    NSApplication.shared.setActivationPolicy(.accessory)
+    withExtendedLifetime(d) { NSApplication.shared.run() }
+}

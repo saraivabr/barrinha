@@ -1,0 +1,12 @@
+name: O Mac ignora
+description: Conte o que você seleciona todo dia e não acontece nada
+labels: [ideia]
+body:
+  - type: input
+    attributes: { label: O que você seleciona?, description: "Use um exemplo inventado, sem dado real.", placeholder: "Um código de rastreio, como AB123456789BR" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Em qual app? }
+  - type: textarea
+    attributes: { label: O que deveria aparecer? }
+    validations: { required: true }

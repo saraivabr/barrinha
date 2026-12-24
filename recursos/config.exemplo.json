@@ -1,0 +1,9 @@
+{
+  "nome": "Ana",
+  "agente": { "nome": "Assistente", "programa": "~/bin/meu-agente.sh", "resposta": "A resposta chega no seu e-mail." },
+  "voz": { "id": "ID_DA_SUA_VOZ", "chave": "~/.config/elevenlabs/chave", "modelo": "eleven_v3" },
+  "publico": "donos de pequenos negócios",
+  "conteudo": ["~/Documents/Roteiros"],
+  "notas": ["~/Documents/Notas"],
+  "modelo": "sonnet"
+}
