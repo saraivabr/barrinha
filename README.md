@@ -39,7 +39,7 @@ A Barrinha lê o que você marcou e responde na hora:
 | "Entregamos em 24 horas" | contraria uma regra sua | **1 regra** |
 | (11) 98765-4321 | é um telefone | **Telefone** |
 
-Copiar, colar, traduzir, buscar e corrigir continuam ali, a um clique.
+Copiar, colar, traduzir, explicar, buscar e corrigir continuam ali, a um clique.
 
 > ### Selecione. O resto aparece.
 > Leia o [manifesto](MANIFESTO.md).
@@ -76,7 +76,22 @@ O brilho no fim da barra abre todas. [Guia completo](docs/FERRAMENTAS.md).
 
 ## Instale
 
-Ainda não há um aplicativo pronto para baixar. Você monta a sua cópia em um comando, com o [Xcode 26](https://developer.apple.com/xcode/) instalado:
+### [Baixar a Barrinha para Mac](https://github.com/saraivabr/barrinha/releases/latest/download/Barrinha.dmg)
+
+Abra o arquivo e arraste a Barrinha para Aplicativos. Serve para Apple Silicon e Intel, com macOS 14 ou mais novo.
+
+**Na primeira vez**, o macOS avisa que não conseguiu verificar o app. É esperado: a Barrinha ainda não tem o certificado pago da Apple.
+
+1. Feche o aviso e vá em **Ajustes do Sistema → Privacidade e Segurança**. Desça e clique em **Abrir Mesmo Assim**.
+2. Na mesma tela, entre em **Acessibilidade** e ligue a Barrinha. É essa permissão que deixa ela ler o que você selecionou.
+
+Selecione qualquer texto. Também dá para chamar com **⌃⌥P**.
+
+O instalador é montado pelo GitHub, a partir deste código. Para conferir o seu: `gh attestation verify Barrinha.dmg --repo saraivabr/barrinha`.
+
+### Ou monte a sua
+
+Com o [Xcode 26](https://developer.apple.com/xcode/) instalado:
 
 ```bash
 git clone https://github.com/saraivabr/barrinha.git
@@ -85,11 +100,7 @@ cd barrinha
 open ~/Applications/Barrinha.app
 ```
 
-Depois, ligue a Barrinha em **Ajustes do Sistema → Privacidade e Segurança → Acessibilidade**. É essa permissão que deixa ela ler o que você selecionou.
-
-Selecione qualquer texto. Também dá para chamar com **⌃⌥P**.
-
-> Montou de novo? O macOS trata a nova cópia como outro app. Remova a Barrinha da lista de Acessibilidade e adicione outra vez.
+> Atualizou ou montou de novo? O macOS trata a nova cópia como outro app. Remova a Barrinha da lista de Acessibilidade e adicione outra vez.
 
 ## O que precisa de quê
 
@@ -99,7 +110,7 @@ A Barrinha funciona sem conta e sem chave. Algumas ferramentas ficam mais fortes
 |---|---|
 | Barra, reconhecimento, Cofre, conferência do Guardião, Já falei disso | nada |
 | Traduzir sem sair do texto | macOS 26 e os idiomas baixados. Sem isso, abre o Google Tradutor |
-| Promessa, Vira Reel, Faz igual, Laço, Teste do dedo, Passa o bastão, correção do Guardião e explicações | [Claude Code](https://claude.com/claude-code) instalado e com login |
+| Explicar, Promessa, Vira Reel, Faz igual, Laço, Teste do dedo, Passa o bastão, correção do Guardião e explicações | [Claude Code](https://claude.com/claude-code) instalado e com login |
 | Ouvir antes | uma conta na ElevenLabs |
 | Manda pro agente | [um programa seu](docs/CONFIGURAR.md#o-seu-agente) que receba texto |
 
@@ -112,7 +123,7 @@ Um app que lê o que você seleciona precisa responder isso antes de qualquer ou
 | Quando você clica em | O que sai | Para onde |
 |---|---|---|
 | Copiar, colar, Cofre, conferir regras | nada | |
-| Uma ferramenta com IA | o texto, com os segredos reconhecidos mascarados | Claude, pela sua conta |
+| Explicar, ou uma ferramenta com IA | o texto, com os segredos reconhecidos mascarados | Claude, pela sua conta |
 | Raio-X e Máquina do tempo, no resumo | os trechos encontrados, também mascarados | Claude, pela sua conta |
 | Ouvir antes | o texto | ElevenLabs, pela sua conta |
 | Buscar, ou Traduzir pelo navegador | o texto | o site aberto |

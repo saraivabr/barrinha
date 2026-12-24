@@ -1,0 +1,24 @@
+name: release
+# Uma tag vX.Y.Z testa, monta o instalador nesta máquina pública e publica com a soma e a prova de origem.
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  dmg:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: VERSAO="${GITHUB_REF_NAME#v}" ./instalador.sh
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: build/Barrinha.dmg
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Barrinha ${GITHUB_REF_NAME#v}" --notes-file ".github/notas/$GITHUB_REF_NAME.md" build/Barrinha.dmg build/Barrinha.dmg.sha256

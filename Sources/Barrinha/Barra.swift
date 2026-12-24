@@ -6,7 +6,8 @@ enum EstadoDaBarra: Equatable {
     case acoes([Acao])
     case sugestoes([String])
     case navegadores([URL])
-    case resultado(String)
+    /// `troca`: o texto pode entrar no lugar da seleção, como uma tradução.
+    case resultado(String, troca: Bool)
     case aviso(String)
 }
 
@@ -118,14 +119,17 @@ struct VistaDaBarra: View {
                     }
                 }
             }
-        case .resultado(let t):
+        case .resultado(let t, let troca):
             VStack(alignment: .leading, spacing: 0) {
-                ScrollView { Text(t).font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading).padding(10) }
-                    .frame(width: 340, height: min(220, max(44, CGFloat(t.count / 44 + t.filter(\.isNewline).count + 1) * 18 + 20)))
+                let corpo = Text(t).font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading).padding(10)
+                // ScrollView não sai nas imagens exportadas.
+                if Exportador.ativo { corpo.frame(width: 340).fixedSize(horizontal: false, vertical: true) } else {
+                    ScrollView { corpo }.frame(width: 340, height: min(220, max(44, CGFloat(t.count / 44 + t.filter(\.isNewline).count + 1) * 18 + 20)))
+                }
                 HStack(spacing: 1) {
                     botaoVoltar
-                    BotaoDaBarra(dica: "Copiar tradução", acao: { m.copiar(t) }) { Text("Copiar") }
-                    if m.editavel { BotaoDaBarra(dica: "Trocar o texto pela tradução", acao: { m.escolher(t) }) { Text("Substituir") } }
+                    BotaoDaBarra(dica: "Copiar", acao: { m.copiar(t) }) { Text("Copiar") }
+                    if troca && m.editavel { BotaoDaBarra(dica: "Trocar o texto pela tradução", acao: { m.escolher(t) }) { Text("Substituir") } }
                 }
             }
         case .aviso(let t):

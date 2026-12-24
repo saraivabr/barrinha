@@ -22,10 +22,14 @@ enum Exportador {
         for (n, t) in textos {
             let m = ModeloDaBarra(), s = Selecao(texto: t, editavel: true, appID: nil, gatilho: .arrastar)
             m.sugestao = Sugestao(Detector.tipo(t, regras: regras))
-            let ligadas: Set<Acao> = Segredos.contem(t) ? [.colar] : [.buscar, .traduzir, .recortar, .copiar, .colar]
+            let ligadas: Set<Acao> = Segredos.contem(t) ? [.colar] : [.buscar, .traduzir, .explicar, .recortar, .copiar, .colar]
             m.estado = .acoes(Analise.acoes(para: s, ordem: Acao.allCases, ligadas: ligadas, temErro: false, podeColar: true))
             salvar(VistaDaBarra(m: m), "barra-" + n)
         }
+        let r = ModeloDaBarra(); r.editavel = true
+        r.estado = .resultado("Podemos passar para sexta?", troca: true); salvar(VistaDaBarra(m: r), "traduzido")
+        r.estado = .resultado("Este contrato renova sozinho por mais 12 meses. Não quer continuar? Avise por escrito até 30 dias antes do fim.", troca: false); salvar(VistaDaBarra(m: r), "explicado")
+        r.sugestao = nil; r.estado = .acoes([.buscar, .traduzir, .explicar, .recortar, .copiar, .colar]); salvar(VistaDaBarra(m: r), "barra-simples")
         let o = Origem(app: "Notas", janela: "", link: nil), e = Estudio()
         e.preparar(Selecao(texto: textos["frase"]!, editavel: true, appID: nil, gatilho: .arrastar), o)
         salvar(VistaDoPainel(e: e), "painel")

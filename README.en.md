@@ -19,7 +19,11 @@ The interface and the promise detection are in **Brazilian Portuguese** for now.
 
 ## Install
 
-There is no prebuilt app yet. With [Xcode 26](https://developer.apple.com/xcode/):
+**[Download Barrinha for Mac](https://github.com/saraivabr/barrinha/releases/latest/download/Barrinha.dmg)** (Apple Silicon and Intel, macOS 14 or later). Open it and drag Barrinha to Applications.
+
+The first time, macOS says it could not verify the app, because it is not notarized by Apple yet. Close the warning, go to **System Settings → Privacy & Security**, click **Open Anyway**, then turn Barrinha on under **Accessibility**.
+
+Or build your own with [Xcode 26](https://developer.apple.com/xcode/):
 
 ```bash
 git clone https://github.com/saraivabr/barrinha.git

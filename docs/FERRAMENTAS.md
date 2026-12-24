@@ -4,6 +4,8 @@ Selecione um texto e clique no brilho, no fim da barra. Quando a Barrinha reconh
 
 `IA` usa o Claude Code. `Mac` roda inteira no seu computador.
 
+Na própria barra, ao lado de Copiar, Colar e Traduzir, fica o **Explicar** (`IA`): um trecho difícil volta em português simples, com o prazo ou a ação que ele pede.
+
 ## Trabalho
 
 | Ferramenta | O que faz | Usa |

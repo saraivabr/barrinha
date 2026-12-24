@@ -146,6 +146,7 @@ final class Controlador {
             if selecao.editavel && !shift { janela.esconder(); AreaDeTransferencia.substituirSelecao(por: novo) }
             else { AreaDeTransferencia.gravar(novo); avisar("Copiado") }
         case .traduzir: traduzir(t)
+        case .explicar: explicar(t)
         case .terminal: janela.esconder(); Terminal.rodar(Analise.comando(t), em: aj.terminalID)
         }
     }
@@ -158,10 +159,24 @@ final class Controlador {
         tarefa = Task {
             do {
                 let r = try await Tradutor.traduzir(t, para: aj.idioma)
-                if !Task.isCancelled { janela.trocar(.resultado(r)) }
+                if !Task.isCancelled { janela.trocar(.resultado(r, troca: true)) }
             } catch {
                 // Sem o idioma baixado no Mac, segue pelo Google Tradutor no navegador.
                 if !Task.isCancelled { abrir(Tradutor.urlGoogle(t, para: aj.idioma)) }
+            }
+        }
+    }
+
+    /// O texto só sai do Mac aqui, no clique, e com os segredos reconhecidos mascarados.
+    private func explicar(_ t: String) {
+        janela.trocar(.aviso("Explicando…"))
+        tarefa?.cancel()
+        tarefa = Task {
+            do {
+                let r = try await IA.pedir("Explique este trecho para quem não é da área, em português simples e até 60 palavras. Comece direto pelo que ele quer dizer. Se pedir alguma ação ou tiver prazo, diga qual. Se faltar contexto, diga o que falta. Texto simples, sem markdown.", texto: t)
+                if !Task.isCancelled { janela.trocar(.resultado(r, troca: false)) }
+            } catch {
+                if !Task.isCancelled { janela.trocar(.resultado(error.localizedDescription, troca: false)) }
             }
         }
     }
