@@ -16,7 +16,7 @@
   <a href="#o-que-sai-do-seu-mac">O que sai do seu Mac</a> ·
   <a href="docs/CONFIGURAR.md">Deixe do seu jeito</a> ·
   <a href="docs/POR-DENTRO.md">Por dentro</a> ·
-  <a href="README.en.md">English</a>
+  <a href="README.en.md">English: Bluemark</a>
 </p>
 
 ---

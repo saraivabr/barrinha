@@ -1,29 +1,53 @@
-<p align="center"><img src="docs/assets/barrinha.gif" width="100%" alt="Barrinha reacting to selected text on a Mac"></p>
+<p align="center"><img src="docs/assets/barrinha.gif" width="100%" alt="Bluemark reacting to selected text on a Mac: a promise, a destructive command and a password"></p>
 
-# Selecting is pointing. Your Mac never paid attention.
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#what-leaves-your-mac">What leaves your Mac</a> ·
+  <a href="#fifteen-tools-one-gesture">The 15 tools</a> ·
+  <a href="#help-it-speak-your-language">Help translate</a> ·
+  <a href="README.md">Português</a>
+</p>
 
-[Português](README.md)
+# Bluemark
 
-**Barrinha ("little bar") is an open source macOS app: select any text and it offers only what makes sense for it.**
+**Mark what matters.**
+
+Every day you select dozens of pieces of text. A date. A command. A promise you made to someone. Each selection says the same thing: *this matters*.
+
+And your computer turns it blue, and waits.
+
+Bluemark is a free, open source Mac app that reads what you marked and offers only what makes sense for it.
 
 | You select | It notices | It offers |
 |---|---|---|
-| "I'll send the proposal tomorrow" (in Portuguese) | a promise | **Remind me** |
-| `rm -rf old-photos` | a destructive command | **Rehearse** before running |
-| `password: …` | a secret | **Keep in the vault** |
-| "Delivered in 24 hours" | it breaks one of your own rules | **1 rule** |
+| "I'll send the proposal tomorrow" * | a promise | **Remind me** |
+| `rm -rf old-photos` | a command that deletes | **Rehearse** before you run it |
+| a password | a secret | **Keep it in the vault** |
+| "Delivered in 24 hours" | it breaks a rule you wrote | **1 rule** |
 
-Fifteen tools behind one gesture, in about 2,000 lines of Swift with zero dependencies. Nothing leaves your Mac just because you selected text: detection is local, and the tools that use AI run only when you click, through your own Claude Code login.
+Copy, paste, translate, explain, search and fix are there too, one click away.
 
-The interface and the promise detection are in **Brazilian Portuguese** for now. Translations are welcome.
+> **Read this first:** the app is in **Brazilian Portuguese** for now. It is called **Barrinha** ("little bar") in Brazil, and that is the name you will see on the download, the icon and the menus. \* Promises are only recognized in Portuguese. [You can help change that](#help-it-speak-your-language).
 
 ## Install
 
-**[Download Barrinha for Mac](https://github.com/saraivabr/barrinha/releases/latest/download/Barrinha.dmg)** (Apple Silicon and Intel, macOS 14 or later). Open it and drag Barrinha to Applications.
+### [Download for Mac](https://github.com/saraivabr/barrinha/releases/latest/download/Barrinha.dmg)
 
-The first time, macOS says it could not verify the app, because it is not notarized by Apple yet. Close the warning, go to **System Settings → Privacy & Security**, click **Open Anyway**, then turn Barrinha on under **Accessibility**.
+Apple Silicon and Intel, macOS 14 or later. Open the file and drag Barrinha to Applications.
 
-Or build your own with [Xcode 26](https://developer.apple.com/xcode/):
+**The first time**, macOS says it could not verify the app. That is expected: it does not have Apple's paid certificate yet.
+
+1. Close the warning, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+2. On the same screen, open **Accessibility** and turn Barrinha on. This is what lets it read your selection.
+
+Now select any text, or press **⌃⌥P**.
+
+The installer is built by GitHub from this code. Check yours: `gh attestation verify Barrinha.dmg --repo saraivabr/barrinha`
+
+<details>
+<summary>Build it yourself</summary>
+
+With [Xcode 26](https://developer.apple.com/xcode/):
 
 ```bash
 git clone https://github.com/saraivabr/barrinha.git
@@ -32,8 +56,67 @@ cd barrinha
 open ~/Applications/Barrinha.app
 ```
 
-Then allow it in **System Settings → Privacy & Security → Accessibility**. It targets macOS 14 and later, but has only been tested on macOS 26.
+After an update or a rebuild, macOS treats it as a new app: remove it from the Accessibility list and add it again.
+</details>
 
-Read [SECURITY.md](SECURITY.md) (Portuguese) before using it with sensitive text. Barrinha was written from scratch and is not affiliated with Apple or with [PopClip](https://www.popclip.app), which popularized the selection bar.
+## What leaves your Mac
 
-[MIT License](LICENSE) · Made in Brazil 🇧🇷
+**Selecting text sends nothing.** Detection runs on your Mac, with simple rules you can read in [`Detector.swift`](Sources/BarrinhaCore/Detector.swift).
+
+| When you click | What leaves | Where it goes |
+|---|---|---|
+| Copy, paste, vault, rule check | nothing | |
+| Explain, or any tool that uses AI | the text, with recognized secrets masked | Claude, on your account |
+| Person lookup and time machine, for the summary | the excerpts found, also masked | Claude, on your account |
+| Send to an AI | the text, with recognized secrets masked | ChatGPT, Claude or Muse, on your account |
+| Hear it first | the text | ElevenLabs, on your account |
+| Search, or translate in the browser | the text | the site it opens |
+| Send to my agent | the masked text and where it came from | the program you set up |
+
+No server, no sign-up, no analytics. Secret detection covers common formats, not all of them: read [SECURITY.md](SECURITY.md) (in Portuguese).
+
+## Fifteen tools, one gesture
+
+| | |
+|---|---|
+| **Work** | |
+| Send to my agent | becomes a task for your agent, with the link and the source app |
+| Right place | a phone number, link, error or profile, each with its own actions |
+| Lasso | gathers pieces from several apps into one request |
+| Do the same | you change one item by hand, it repeats the change in the others |
+| Promise | what you agreed to becomes a reminder |
+| **Content** | |
+| Make a Reel | hook, spoken script and image ideas |
+| Hear it first | the text in your voice, with the parts that stumble |
+| Thumb test | where people stop reading |
+| Said it before? | searches your own scripts and captions |
+| **Memory and protection** | |
+| Guardian | checks the text against your rules |
+| X-ray | who the person is and what is still pending |
+| Time machine | where you have seen this before |
+| Vault | keeps the password and pastes it without showing it |
+| **Command and AI** | |
+| Rehearsal | what a command does, before you run it |
+| Pass the baton | a summary to continue in another AI |
+
+Several of the AI tools need [Claude Code](https://claude.com/claude-code) installed and signed in. Hear it first needs an ElevenLabs account. The bar, detection and vault need nothing.
+
+## Help it speak your language
+
+The most useful contributions right now:
+
+- **English interface.** The strings live in [`Sources/Barrinha`](Sources/Barrinha).
+- **Promises in English**, such as "I'll send it tomorrow". The rules live in [`Sources/BarrinhaCore`](Sources/BarrinhaCore).
+- **Tell us [what you select every day](https://github.com/saraivabr/barrinha/issues)** that your Mac ignores. No code needed.
+
+## When not to use it
+
+- **You want something polished and supported today.** [PopClip](https://www.popclip.app) has been around for more than ten years, has hundreds of extensions, and popularized the selection bar.
+- **You need an interface in English today.**
+- **You are on Windows or Linux.** This version is made for macOS, and has only been tested on macOS 26.
+
+Bluemark was written from scratch, in Swift with zero dependencies. It is not affiliated with Apple, PopClip or any other company named Bluemark.
+
+---
+
+<p align="center">Made in Brazil 🇧🇷 by <a href="https://saraiva.ai">Fellipe Saraiva</a> · <a href="LICENSE">MIT License</a></p>
