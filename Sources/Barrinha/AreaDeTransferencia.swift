@@ -74,4 +74,23 @@ enum AreaDeTransferencia {
             if pb.changeCount == meu { devolver(antes) }
         }
     }
+
+    /// Cola e espera `chegou`. Apps lentos leem a cópia depois da tecla: devolver a anterior antes disso cola o texto errado.
+    static func colar(_ t: String, ate chegou: () -> Bool) async -> Bool {
+        let antes = guardar()
+        pb.clearContents()
+        let i = NSPasteboardItem()
+        i.setString(t, forType: .string)
+        i.setData(Data(), forType: transitorio)
+        pb.writeObjects([i])
+        let meu = pb.changeCount
+        tecla(kVK_ANSI_V)
+        var ok = false
+        for _ in 0..<30 where !ok {
+            try? await Task.sleep(for: .milliseconds(100))
+            ok = chegou()
+        }
+        if pb.changeCount == meu { devolver(antes) }
+        return ok
+    }
 }

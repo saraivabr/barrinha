@@ -4,14 +4,16 @@ import SwiftUI
 
 struct TelaDeAjustes: View {
     @ObservedObject var a = Ajustes.shared
+    @State var aba = 0
     @State private var permitido = AXIsProcessTrusted()
     private let relogio = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        TabView {
-            geral.tabItem { Label("Geral", systemImage: "gearshape") }
-            acoes.tabItem { Label("Ações", systemImage: "square.grid.2x2") }
-            apps.tabItem { Label("Apps", systemImage: "nosign") }
+        TabView(selection: $aba) {
+            geral.tabItem { Label("Geral", systemImage: "gearshape") }.tag(0)
+            acoes.tabItem { Label("Ações", systemImage: "square.grid.2x2") }.tag(1)
+            ias.tabItem { Label("IAs", systemImage: "arrow.up.message") }.tag(2)
+            apps.tabItem { Label("Apps", systemImage: "nosign") }.tag(3)
         }
         .frame(width: 460, height: 470)
         .onReceive(relogio) { _ in permitido = AXIsProcessTrusted() }
@@ -70,6 +72,35 @@ struct TelaDeAjustes: View {
             }
         }
         .padding()
+    }
+
+    private var ias: some View {
+        Form {
+            Section {
+                ForEach(Assistente.allCases) { x in
+                    Toggle(isOn: Binding(get: { a.assistentes.contains(x) },
+                                         set: { if $0 { a.assistentes.insert(x) } else { a.assistentes.remove(x) } })) {
+                        HStack {
+                            IconeDaIA(a: x)
+                            Text(x.titulo)
+                            Spacer()
+                            if Entrega.app(x) == nil { Text("Navegador").foregroundStyle(.secondary) } else {
+                                Picker("Onde abrir o \(x.titulo)", selection: Binding(
+                                    get: { a.noNavegador.contains(x) },
+                                    set: { if $0 { a.noNavegador.insert(x) } else { a.noNavegador.remove(x) } })) {
+                                    Text("App").tag(false); Text("Navegador").tag(true)
+                                }
+                                .labelsHidden().fixedSize()
+                            }
+                        }
+                    }
+                }
+            } footer: {
+                Text("O texto vai para a conta em que você já entrou e espera o seu Enter. Com uma só IA ligada, o botão manda direto para ela.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
     }
 
     private var apps: some View {

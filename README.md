@@ -111,6 +111,7 @@ A Barrinha funciona sem conta e sem chave. Algumas ferramentas ficam mais fortes
 | Barra, reconhecimento, Cofre, conferência do Guardião, Já falei disso | nada |
 | Traduzir sem sair do texto | macOS 26 e os idiomas baixados. Sem isso, abre o Google Tradutor |
 | Explicar, Promessa, Vira Reel, Faz igual, Laço, Teste do dedo, Passa o bastão, correção do Guardião e explicações | [Claude Code](https://claude.com/claude-code) instalado e com login |
+| Mandar para uma IA | conta no ChatGPT, no Claude ou no Muse, no app ou no navegador. Sem chave |
 | Ouvir antes | uma conta na ElevenLabs |
 | Manda pro agente | [um programa seu](docs/CONFIGURAR.md#o-seu-agente) que receba texto |
 
@@ -126,6 +127,7 @@ Um app que lê o que você seleciona precisa responder isso antes de qualquer ou
 | Explicar, ou uma ferramenta com IA | o texto, com os segredos reconhecidos mascarados | Claude, pela sua conta |
 | Raio-X e Máquina do tempo, no resumo | os trechos encontrados, também mascarados | Claude, pela sua conta |
 | Ouvir antes | o texto | ElevenLabs, pela sua conta |
+| Mandar para uma IA | o texto, com os segredos reconhecidos mascarados | ChatGPT, Claude ou Muse, pela sua conta |
 | Buscar, ou Traduzir pelo navegador | o texto | o site aberto |
 | Manda pro agente | o texto mascarado e a origem | o programa que você configurou |
 

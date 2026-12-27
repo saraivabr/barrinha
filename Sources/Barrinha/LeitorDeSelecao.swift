@@ -8,11 +8,11 @@ import Carbon.HIToolbox
 enum LeitorDeSelecao {
     struct Leitura { var texto: String; var editavel: Bool; var area: CGRect? }
 
-    private static func attr(_ e: AXUIElement, _ n: String) -> CFTypeRef? {
+    static func attr(_ e: AXUIElement, _ n: String) -> CFTypeRef? {
         var v: CFTypeRef?
         return AXUIElementCopyAttributeValue(e, n as CFString, &v) == .success ? v : nil
     }
-    private static func elemento(_ v: CFTypeRef?) -> AXUIElement? {
+    static func elemento(_ v: CFTypeRef?) -> AXUIElement? {
         guard let v, CFGetTypeID(v) == AXUIElementGetTypeID() else { return nil }
         return (v as! AXUIElement)
     }

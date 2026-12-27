@@ -21,6 +21,7 @@ final class Controlador {
         m.escolher = { [weak self] t in self?.janela.esconder(); AreaDeTransferencia.substituirSelecao(por: t) }
         m.copiar = { [weak self] t in AreaDeTransferencia.gravar(t); self?.avisar("Copiado") }
         m.abrirCom = { [weak self] app in self?.abrir(com: app) }
+        m.mandarPara = { [weak self] in self?.mandar(para: $0) }
         m.voltar = { [weak self] in self?.mostrarAcoes() }
         m.abrirPainel = { [weak self] in self?.abrirPainel(nil) }
         m.abrirRecurso = { [weak self] in self?.abrirPainel($0) }
@@ -102,7 +103,8 @@ final class Controlador {
 
     private func acoes() -> [Acao] {
         // Senha não é buscada, traduzida nem copiada pela barra: a saída é o cofre.
-        let ligadas = Segredos.contem(selecao.texto) ? aj.ligadas.intersection([.colar, .colarSemFormato]) : aj.ligadas
+        var ligadas = Segredos.contem(selecao.texto) ? aj.ligadas.intersection([.colar, .colarSemFormato]) : aj.ligadas
+        if aj.assistentes.isEmpty { ligadas.remove(.mandarIA) }
         return Analise.acoes(para: selecao, ordem: aj.ordem, ligadas: ligadas,
                       temErro: Ortografia.temErro(selecao.texto), podeColar: AreaDeTransferencia.temTexto)
     }
@@ -147,6 +149,10 @@ final class Controlador {
             else { AreaDeTransferencia.gravar(novo); avisar("Copiado") }
         case .traduzir: traduzir(t)
         case .explicar: explicar(t)
+        case .mandarIA:
+            let ias = Assistente.allCases.filter(aj.assistentes.contains)
+            // Com uma só IA ligada, não há o que escolher.
+            if ias.count == 1 { mandar(para: ias[0]) } else { janela.trocar(.assistentes(ias)) }
         case .terminal: janela.esconder(); Terminal.rodar(Analise.comando(t), em: aj.terminalID)
         }
     }
@@ -178,6 +184,20 @@ final class Controlador {
             } catch {
                 if !Task.isCancelled { janela.trocar(.resultado(error.localizedDescription, troca: false)) }
             }
+        }
+    }
+
+    /// Fora de `tarefa` de propósito: ela é cancelada quando outro app vem para a frente, e aqui isso é o esperado.
+    private func mandar(para a: Assistente) {
+        let t = Segredos.mascarar(Assistente.mensagem(selecao.texto, app: origem.app, link: origem.link))
+        janela.esconder()
+        Task {
+            guard await Entrega.mandar(t, para: a) == .faltaColar else { return }
+            // Espera o app terminar de aparecer; a troca de app esconde a barra.
+            try? await Task.sleep(for: .milliseconds(800))
+            janela.mostrar(.aviso("Copiado. Cole no \(a.titulo) com ⌘V"), em: janela.ancora)
+            try? await Task.sleep(for: .seconds(4))
+            if case .aviso = janela.modelo.estado { janela.esconder() }
         }
     }
 

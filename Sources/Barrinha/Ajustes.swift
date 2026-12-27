@@ -14,6 +14,9 @@ final class Ajustes: ObservableObject {
     @Published var busca: String { didSet { d.set(busca, forKey: "busca") } }
     @Published var terminalID: String { didSet { d.set(terminalID, forKey: "terminalID") } }
     @Published var idioma: String { didSet { d.set(idioma, forKey: "idioma") } }
+    @Published var assistentes: Set<Assistente> { didSet { d.set(assistentes.map(\.rawValue), forKey: "assistentes") } }
+    /// IAs que a pessoa prefere abrir no navegador, mesmo tendo o app.
+    @Published var noNavegador: Set<Assistente> { didSet { d.set(noNavegador.map(\.rawValue), forKey: "noNavegador") } }
 
     static let terminais: [(id: String, nome: String)] = [
         ("com.apple.Terminal", "Terminal"),
@@ -30,6 +33,8 @@ final class Ajustes: ObservableObject {
         ordem = o
         ligadas = d.stringArray(forKey: "ligadas").map { Set($0.compactMap(Acao.init)) } ?? Acao.ligadasPorPadrao
         appsExcluidos = d.stringArray(forKey: "appsExcluidos") ?? []
+        assistentes = d.stringArray(forKey: "assistentes").map { Set($0.compactMap(Assistente.init)) } ?? Set(Assistente.allCases)
+        noNavegador = Set((d.stringArray(forKey: "noNavegador") ?? []).compactMap(Assistente.init))
         busca = d.string(forKey: "busca") ?? "https://www.google.com/search?q=***"
         terminalID = d.string(forKey: "terminalID") ?? "com.apple.Terminal"
         idioma = d.string(forKey: "idioma") ?? "pt"

@@ -25,11 +25,22 @@ final class Delegado: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let modo = CommandLine.arguments.dropFirst(i + 1).first ?? "", t = NSScreen.main!.frame
             let area = CGRect(x: t.midX, y: t.minY + 160, width: 2, height: 18)
             if modo == "ajustes" { abrirAjustes(); return }
+            // Abre atrás das outras janelas, só para fotografar.
+            if modo == "ajustes-ias" {
+                janelaAjustes = NSWindow(contentViewController: NSHostingController(rootView: TelaDeAjustes(aba: 2)))
+                janelaAjustes?.orderBack(nil); return
+            }
             let texto = CommandLine.arguments.dropFirst(i + 2).first ?? "Hoje a maioria das empresas ainda usa IA só para escrever texto"
             let sel = Selecao(texto: texto, editavel: true, appID: nil, gatilho: .atalho)
+            if modo == "ias" { controlador.janela.mostrar(.assistentes(Assistente.allCases), em: area); return }
+            // Entrega de verdade, para testar: --amostra mandar-claude "texto" [--web].
+            if modo.hasPrefix("mandar-"), let a = Assistente(rawValue: String(modo.dropFirst(7))) {
+                Task { print(a.titulo, CommandLine.arguments.contains("--web") ? await Entrega.peloNavegador(texto, a) : await Entrega.mandar(texto, para: a) == .pronto); try? await Task.sleep(for: .seconds(1)); exit(0) }
+                return
+            }
             if modo == "barra" {
                 controlador.janela.modelo.sugestao = Sugestao(Detector.tipo(texto, regras: (try? Pasta.lerRegras()) ?? []))
-                controlador.janela.mostrar(.acoes([.buscar, .traduzir, .recortar, .copiar, .colar]), em: area)
+                controlador.janela.mostrar(.acoes([.buscar, .traduzir, .explicar, .mandarIA, .recortar, .copiar, .colar]), em: area)
             } else { controlador.painel.abrir(sel, Origem(app: "Safari", janela: "Amostra", link: nil), Recurso(rawValue: modo), em: area) }
             return
         }

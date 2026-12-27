@@ -3,7 +3,7 @@
 # UNIVERSAL=1 compila para Apple Silicon e Intel. VERSAO=x.y.z muda o número da versão.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSAO="${VERSAO:-2.1.0}"
+VERSAO="${VERSAO:-2.2.0}"
 ARQ=(); [ -n "${UNIVERSAL:-}" ] && ARQ=(--arch arm64 --arch x86_64)
 swift build -c release --product Barrinha ${ARQ[@]+"${ARQ[@]}"}
 APP=build/Barrinha.app

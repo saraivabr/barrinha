@@ -6,6 +6,8 @@ Selecione um texto e clique no brilho, no fim da barra. Quando a Barrinha reconh
 
 Na própria barra, ao lado de Copiar, Colar e Traduzir, fica o **Explicar** (`IA`): um trecho difícil volta em português simples, com o prazo ou a ação que ele pede.
 
+Do lado dele fica **Mandar para uma IA**: o texto abre no ChatGPT, no Claude ou no Muse, já no campo de mensagem, e espera o seu Enter. Em **Ajustes → IAs** você escolhe quais aparecem e se cada uma abre no app ou no navegador. Com uma só ligada, o botão manda direto para ela.
+
 ## Trabalho
 
 | Ferramenta | O que faz | Usa |

@@ -2,7 +2,7 @@ import Foundation
 
 /// Cada botão possível da barra. A ordem dos casos é a ordem padrão.
 public enum Acao: String, CaseIterable, Codable, Identifiable {
-    case ortografia, buscar, terminal, abrirLink, traduzir, explicar
+    case ortografia, buscar, terminal, abrirLink, traduzir, explicar, mandarIA
     case recortar, copiar, colar, mostrarArquivo, dicionario, abrirNoNavegador
     case maiusculas, minusculas, capitalizar, colarSemFormato
 
@@ -16,6 +16,7 @@ public enum Acao: String, CaseIterable, Codable, Identifiable {
         case .abrirLink: return "Abrir link"
         case .traduzir: return "Traduzir"
         case .explicar: return "Explicar"
+        case .mandarIA: return "Mandar para uma IA"
         case .recortar: return "Recortar"
         case .copiar: return "Copiar"
         case .colar: return "Colar"
@@ -37,6 +38,7 @@ public enum Acao: String, CaseIterable, Codable, Identifiable {
         case .abrirLink: return "link"
         case .traduzir: return "translate"
         case .explicar: return "questionmark.bubble"
+        case .mandarIA: return "arrow.up.message"
         case .recortar: return "scissors"
         case .copiar: return "doc.on.doc"
         case .colar: return "doc.on.clipboard"
@@ -53,9 +55,9 @@ public enum Acao: String, CaseIterable, Codable, Identifiable {
     /// Recortar, Copiar e Colar aparecem por escrito; o resto, como ícone.
     public var mostraTexto: Bool { [.recortar, .copiar, .colar].contains(self) }
 
-    /// As 12 primeiras vêm ligadas; as demais ficam disponíveis nos ajustes.
+    /// As 13 primeiras vêm ligadas; as demais ficam disponíveis nos ajustes.
     public static let ligadasPorPadrao: Set<Acao> = [
-        .ortografia, .buscar, .terminal, .abrirLink, .traduzir, .explicar, .recortar,
+        .ortografia, .buscar, .terminal, .abrirLink, .traduzir, .explicar, .mandarIA, .recortar,
         .copiar, .colar, .mostrarArquivo, .dicionario, .abrirNoNavegador,
     ]
 }

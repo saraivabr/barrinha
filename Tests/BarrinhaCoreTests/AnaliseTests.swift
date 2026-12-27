@@ -29,11 +29,11 @@ final class AnaliseTests: XCTestCase {
 
     func testTextoSomenteLeituraNaoOferecEdicao() {
         let a = acoes(sel("bom dia mundo"), temErro: true)
-        XCTAssertEqual(a, [.buscar, .terminal, .traduzir, .explicar, .copiar])
+        XCTAssertEqual(a, [.buscar, .terminal, .traduzir, .explicar, .mandarIA, .copiar])
     }
     func testPalavraEditavelComErro() {
         XCTAssertEqual(acoes(sel("cassa", editavel: true), temErro: true),
-                       [.ortografia, .buscar, .terminal, .traduzir, .explicar, .recortar, .copiar, .colar, .dicionario])
+                       [.ortografia, .buscar, .terminal, .traduzir, .explicar, .mandarIA, .recortar, .copiar, .colar, .dicionario])
     }
     func testCampoVazioSoCola() {
         XCTAssertEqual(acoes(sel("", editavel: true)), [.colar])

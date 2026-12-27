@@ -6,6 +6,7 @@ enum EstadoDaBarra: Equatable {
     case acoes([Acao])
     case sugestoes([String])
     case navegadores([URL])
+    case assistentes([Assistente])
     /// `troca`: o texto pode entrar no lugar da seleção, como uma tradução.
     case resultado(String, troca: Bool)
     case aviso(String)
@@ -20,6 +21,7 @@ final class ModeloDaBarra: ObservableObject {
     var escolher: (String) -> Void = { _ in }
     var copiar: (String) -> Void = { _ in }
     var abrirCom: (URL) -> Void = { _ in }
+    var mandarPara: (Assistente) -> Void = { _ in }
     var voltar: () -> Void = {}
     var abrirPainel: () -> Void = {}
     var abrirRecurso: (Recurso) -> Void = { _ in }
@@ -76,6 +78,15 @@ struct Sugestao: Equatable {
     }
 }
 
+/// O ícone do app instalado; um globo quando a conversa abre no navegador.
+struct IconeDaIA: View {
+    let a: Assistente
+    var body: some View {
+        if let u = Entrega.destino(a) { Image(nsImage: NSWorkspace.shared.icon(forFile: u.path)).resizable().frame(width: 20, height: 20) }
+        else { Image(systemName: "globe") }
+    }
+}
+
 struct VistaDaBarra: View {
     @ObservedObject var m: ModeloDaBarra
 
@@ -89,7 +100,7 @@ struct VistaDaBarra: View {
             HStack(spacing: 1) {
                 if let s = m.sugestao {
                     Button { m.abrirRecurso(s.recurso) } label: {
-                        Label(s.rotulo, systemImage: s.recurso.simbolo).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                        Label(s.rotulo, systemImage: s.recurso.simbolo).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white).fixedSize()
                             .padding(.horizontal, 10).frame(height: 28).background(s.alerta ? Color.orange : .accentColor, in: Capsule())
                     }
                     .buttonStyle(.plain).help(s.recurso.nomeNaTela).padding(.trailing, 3)
@@ -116,6 +127,15 @@ struct VistaDaBarra: View {
                 ForEach(apps, id: \.self) { u in
                     BotaoDaBarra(dica: u.deletingPathExtension().lastPathComponent, acao: { m.abrirCom(u) }) {
                         Image(nsImage: NSWorkspace.shared.icon(forFile: u.path)).resizable().frame(width: 20, height: 20)
+                    }
+                }
+            }
+        case .assistentes(let ias):
+            HStack(spacing: 1) {
+                botaoVoltar
+                ForEach(ias) { a in
+                    BotaoDaBarra(dica: "Mandar para o \(a.titulo)", acao: { m.mandarPara(a) }) {
+                        HStack(spacing: 5) { IconeDaIA(a: a); Text(a.titulo) }
                     }
                 }
             }
