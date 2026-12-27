@@ -19,7 +19,7 @@ final class Controlador {
         let m = janela.modelo
         m.tocar = { [weak self] in self?.executar($0) }
         m.escolher = { [weak self] t in self?.janela.esconder(); AreaDeTransferencia.substituirSelecao(por: t) }
-        m.copiar = { [weak self] t in AreaDeTransferencia.gravar(t); self?.avisar("Copiado") }
+        m.copiar = { [weak self] t in AreaDeTransferencia.gravar(t); self?.avisar(L("Copiado", "Copied")) }
         m.abrirCom = { [weak self] app in self?.abrir(com: app) }
         m.mandarPara = { [weak self] in self?.mandar(para: $0) }
         m.voltar = { [weak self] in self?.mostrarAcoes() }
@@ -125,7 +125,7 @@ final class Controlador {
         let t = selecao.texto
         let shift = NSEvent.modifierFlags.contains(.shift)
         switch a {
-        case .copiar: AreaDeTransferencia.tecla(kVK_ANSI_C); avisar("Copiado")
+        case .copiar: AreaDeTransferencia.tecla(kVK_ANSI_C); avisar(L("Copiado", "Copied"))
         case .recortar: janela.esconder(); AreaDeTransferencia.tecla(kVK_ANSI_X)
         case .colar: janela.esconder(); AreaDeTransferencia.tecla(kVK_ANSI_V)
         case .colarSemFormato:
@@ -146,7 +146,7 @@ final class Controlador {
             let novo = Analise.transformar(t, a)
             // Com Shift, ou em texto só de leitura, copia em vez de trocar.
             if selecao.editavel && !shift { janela.esconder(); AreaDeTransferencia.substituirSelecao(por: novo) }
-            else { AreaDeTransferencia.gravar(novo); avisar("Copiado") }
+            else { AreaDeTransferencia.gravar(novo); avisar(L("Copiado", "Copied")) }
         case .traduzir: traduzir(t)
         case .explicar: explicar(t)
         case .mandarIA:
@@ -160,7 +160,7 @@ final class Controlador {
     private func abrir(_ u: URL?) { janela.esconder(); if let u { NSWorkspace.shared.open(u) } }
 
     private func traduzir(_ t: String) {
-        janela.trocar(.aviso("Traduzindo…"))
+        janela.trocar(.aviso(L("Traduzindo…", "Translating…")))
         tarefa?.cancel()
         tarefa = Task {
             do {
@@ -175,11 +175,11 @@ final class Controlador {
 
     /// O texto só sai do Mac aqui, no clique, e com os segredos reconhecidos mascarados.
     private func explicar(_ t: String) {
-        janela.trocar(.aviso("Explicando…"))
+        janela.trocar(.aviso(L("Explicando…", "Explaining…")))
         tarefa?.cancel()
         tarefa = Task {
             do {
-                let r = try await IA.pedir("Explique este trecho para quem não é da área, em português simples e até 60 palavras. Comece direto pelo que ele quer dizer. Se pedir alguma ação ou tiver prazo, diga qual. Se faltar contexto, diga o que falta. Texto simples, sem markdown.", texto: t)
+                let r = try await IA.pedir(L("Explique este trecho para quem não é da área, em português simples e até 60 palavras. Comece direto pelo que ele quer dizer. Se pedir alguma ação ou tiver prazo, diga qual. Se faltar contexto, diga o que falta. Texto simples, sem markdown.", "Explain this excerpt to someone outside the field, in plain English and up to 60 words. Start directly with what it means. If it asks for an action or has a deadline, say which. If context is missing, say what is missing. Plain text, no markdown."), texto: t)
                 if !Task.isCancelled { janela.trocar(.resultado(r, troca: false)) }
             } catch {
                 if !Task.isCancelled { janela.trocar(.resultado(error.localizedDescription, troca: false)) }
@@ -195,7 +195,7 @@ final class Controlador {
             guard await Entrega.mandar(t, para: a) == .faltaColar else { return }
             // Espera o app terminar de aparecer; a troca de app esconde a barra.
             try? await Task.sleep(for: .milliseconds(800))
-            janela.mostrar(.aviso("Copiado. Cole no \(a.titulo) com ⌘V"), em: janela.ancora)
+            janela.mostrar(.aviso(L("Copiado. Cole no \(a.titulo) com ⌘V", "Copied. Paste it into \(a.titulo) with ⌘V")), em: janela.ancora)
             try? await Task.sleep(for: .seconds(4))
             if case .aviso = janela.modelo.estado { janela.esconder() }
         }
@@ -216,7 +216,8 @@ final class Controlador {
 
 @MainActor
 enum Ortografia {
-    private static let idiomas = ["pt_BR", "en"]
+    /// Quem tem português entre os idiomas do Mac costuma escrever nos dois.
+    private static let idiomas = Locale.preferredLanguages.contains { $0.hasPrefix("pt") } ? ["pt_BR", "en"] : ["en"]
 
     /// Só há erro se a palavra estiver errada em todos os idiomas.
     static func temErro(_ t: String) -> Bool {

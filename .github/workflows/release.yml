@@ -1,5 +1,5 @@
 name: release
-# Uma tag vX.Y.Z testa, monta o instalador nesta máquina pública e publica com a soma e a prova de origem.
+# Uma tag vX.Y.Z testa, monta os instaladores nesta máquina pública e publica com a soma e a prova de origem.
 on:
   push:
     tags: ["v*.*.*"]
@@ -17,8 +17,8 @@ jobs:
       - run: VERSAO="${GITHUB_REF_NAME#v}" ./instalador.sh
       - uses: actions/attest-build-provenance@v2
         with:
-          subject-path: build/Barrinha.dmg
+          subject-path: build/*.dmg
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "Barrinha ${GITHUB_REF_NAME#v}" --notes-file ".github/notas/$GITHUB_REF_NAME.md" build/Barrinha.dmg build/Barrinha.dmg.sha256
+          gh release create "$GITHUB_REF_NAME" --title "Barrinha · Bluemark ${GITHUB_REF_NAME#v}" --notes-file ".github/notas/$GITHUB_REF_NAME.md" build/*.dmg build/*.dmg.sha256

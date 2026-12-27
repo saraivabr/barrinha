@@ -1,0 +1,5 @@
+[
+  { "nome": "Maximum discount: 15%", "padrao": "\\b(1[6-9]|[2-9]\\d|100)\\s*%\\s*(off|discount)", "motivo": "Example: beyond this, the sale loses money." },
+  { "nome": "Consulting starts at $500", "padrao": "\\$\\s*([\\d.,]+)", "contexto": "consulting", "exceto": "nonprofit|public school", "minimo": 500, "motivo": "Example of a rule with a minimum price and an exception." },
+  { "nome": "Never say “guaranteed”", "padrao": "guaranteed\\s+results?|results?\\s+guaranteed", "motivo": "Example: do not promise what does not depend on you." }
+]

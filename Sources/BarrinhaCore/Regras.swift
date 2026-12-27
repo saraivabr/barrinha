@@ -9,7 +9,7 @@ public struct Regra: Codable, Equatable {
     public var contexto: String?
     /// Não vale quando o texto fala disto.
     public var exceto: String?
-    /// Se houver, o padrão captura um valor em reais e só reclama abaixo deste mínimo.
+    /// Se houver, o padrão captura um valor em dinheiro e só reclama abaixo deste mínimo.
     public var minimo: Double?
 
     public init(nome: String, padrao: String, motivo: String, contexto: String? = nil, exceto: String? = nil, minimo: Double? = nil) {
@@ -39,9 +39,12 @@ public enum Regras {
         }
     }
 
-    /// "1.997,50" -> 1997.5
+    /// "1.997,50" e "1,997.50" -> 1997.5. O último separador é o decimal, a não ser que venham três dígitos depois dele.
     static func valor(_ s: String) -> Double? {
-        Double(s.trimmingCharacters(in: CharacterSet(charactersIn: ".,")).replacingOccurrences(of: ".", with: "")
-            .replacingOccurrences(of: ",", with: "."))
+        let t = s.trimmingCharacters(in: CharacterSet(charactersIn: ".,"))
+        guard let i = t.lastIndex(where: { ".,".contains($0) }) else { return Double(t) }
+        let fim = t[t.index(after: i)...], inteiro = t[..<i].filter(\.isNumber)
+        let milhar = fim.count == 3 && !t[..<i].contains { ".,".contains($0) && $0 != t[i] }
+        return Double(milhar ? inteiro + fim : inteiro + "." + fim)
     }
 }

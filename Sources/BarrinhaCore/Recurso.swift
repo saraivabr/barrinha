@@ -8,8 +8,16 @@ public enum Recurso: String, CaseIterable, Identifiable {
     case ensaio, bastao
 
     public enum Grupo: String, CaseIterable, Identifiable {
-        case trabalho = "Trabalho", conteudo = "Conteúdo", memoria = "Memória e proteção", comando = "Comando e IA"
+        case trabalho, conteudo, memoria, comando
         public var id: String { rawValue }
+        public var titulo: String {
+            switch self {
+            case .trabalho: return L("Trabalho", "Work")
+            case .conteudo: return L("Conteúdo", "Content")
+            case .memoria: return L("Memória e proteção", "Memory and protection")
+            case .comando: return L("Comando e IA", "Commands and AI")
+            }
+        }
         public var recursos: [Recurso] { Recurso.allCases.filter { $0.grupo == self } }
     }
 
@@ -26,21 +34,21 @@ public enum Recurso: String, CaseIterable, Identifiable {
 
     private var ficha: (String, String, String) {
         switch self {
-        case .agente: return ("Manda pro agente", "paperplane.fill", "Vira tarefa, com o link e o app de origem")
-        case .destino: return ("Destino certo", "arrow.triangle.branch", "O que dá para fazer com isto")
-        case .laco: return ("Laço", "lasso", "Junta trechos de vários apps em um pedido")
-        case .fazIgual: return ("Faz igual", "wand.and.stars", "Repete a mudança que você fez à mão")
-        case .promessa: return ("Promessa", "bell.fill", "Transforma o combinado em lembrete")
-        case .reel: return ("Vira Reel", "film.fill", "Gancho, roteiro falado e b-roll")
-        case .ouvir: return ("Ouvir antes", "waveform", "Na sua voz, com os trechos que travam")
-        case .dedo: return ("Teste do dedo", "hand.point.up.left.fill", "Onde a pessoa para de ler")
-        case .jaFalei: return ("Já falei disso?", "quote.bubble.fill", "Procura nos seus roteiros e legendas")
-        case .guardiao: return ("Guardião", "checkmark.shield.fill", "Confere com as suas regras")
-        case .pessoa: return ("Raio-X", "person.fill.viewfinder", "Quem é e o que ficou pendente")
-        case .tempo: return ("Máquina do tempo", "clock.arrow.circlepath", "Onde você já viu isto")
-        case .cofre: return ("Cofre", "lock.fill", "Guarda senhas e cola mascarado")
-        case .ensaio: return ("Ensaio", "testtube.2", "O que o comando faz, antes de rodar")
-        case .bastao: return ("Passa o bastão", "figure.run", "Resumo para continuar em outra IA")
+        case .agente: return (L("Manda pro agente", "Send to agent"), "paperplane.fill", L("Vira tarefa, com o link e o app de origem", "Becomes a task, with the link and source app"))
+        case .destino: return (L("Destino certo", "Right place"), "arrow.triangle.branch", L("O que dá para fazer com isto", "What you can do with this"))
+        case .laco: return (L("Laço", "Lasso"), "lasso", L("Junta trechos de vários apps em um pedido", "Gathers pieces from several apps into one request"))
+        case .fazIgual: return (L("Faz igual", "Do the same"), "wand.and.stars", L("Repete a mudança que você fez à mão", "Repeats the change you made by hand"))
+        case .promessa: return (L("Promessa", "Promise"), "bell.fill", L("Transforma o combinado em lembrete", "Turns what you agreed to into a reminder"))
+        case .reel: return (L("Vira Reel", "Make a Reel"), "film.fill", L("Gancho, roteiro falado e b-roll", "Hook, spoken script and b-roll"))
+        case .ouvir: return (L("Ouvir antes", "Hear it first"), "waveform", L("Na sua voz, com os trechos que travam", "In your voice, with the parts that stumble"))
+        case .dedo: return (L("Teste do dedo", "Thumb test"), "hand.point.up.left.fill", L("Onde a pessoa para de ler", "Where people stop reading"))
+        case .jaFalei: return (L("Já falei disso?", "Said it before?"), "quote.bubble.fill", L("Procura nos seus roteiros e legendas", "Searches your scripts and captions"))
+        case .guardiao: return (L("Guardião", "Guardian"), "checkmark.shield.fill", L("Confere com as suas regras", "Checks against your rules"))
+        case .pessoa: return (L("Raio-X", "X-ray"), "person.fill.viewfinder", L("Quem é e o que ficou pendente", "Who they are and what is pending"))
+        case .tempo: return (L("Máquina do tempo", "Time machine"), "clock.arrow.circlepath", L("Onde você já viu isto", "Where you have seen this before"))
+        case .cofre: return (L("Cofre", "Vault"), "lock.fill", L("Guarda senhas e cola mascarado", "Keeps passwords and pastes them hidden"))
+        case .ensaio: return (L("Ensaio", "Rehearsal"), "testtube.2", L("O que o comando faz, antes de rodar", "What the command does, before you run it"))
+        case .bastao: return (L("Passa o bastão", "Pass the baton"), "figure.run", L("Resumo para continuar em outra IA", "A summary to continue in another AI"))
         }
     }
     public var titulo: String { ficha.0 }

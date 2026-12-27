@@ -14,7 +14,7 @@ final class Delegado: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "text.bubble", accessibilityDescription: "Barrinha")
+        item.button?.image = NSImage(systemSymbolName: "character.cursor.ibeam", accessibilityDescription: Idioma.nome)
         let m = NSMenu(); m.delegate = self; item.menu = m
 
         if let i = CommandLine.arguments.firstIndex(of: "--exportar"), CommandLine.arguments.count > i + 1 {
@@ -26,11 +26,11 @@ final class Delegado: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let area = CGRect(x: t.midX, y: t.minY + 160, width: 2, height: 18)
             if modo == "ajustes" { abrirAjustes(); return }
             // Abre atrás das outras janelas, só para fotografar.
-            if modo == "ajustes-ias" {
-                janelaAjustes = NSWindow(contentViewController: NSHostingController(rootView: TelaDeAjustes(aba: 2)))
+            if modo == "ajustes-ias" || modo == "ajustes-geral" {
+                janelaAjustes = NSWindow(contentViewController: NSHostingController(rootView: TelaDeAjustes(aba: modo == "ajustes-ias" ? 2 : 0)))
                 janelaAjustes?.orderBack(nil); return
             }
-            let texto = CommandLine.arguments.dropFirst(i + 2).first ?? "Hoje a maioria das empresas ainda usa IA só para escrever texto"
+            let texto = CommandLine.arguments.dropFirst(i + 2).first ?? L("Hoje a maioria das empresas ainda usa IA só para escrever texto", "Most companies still use AI only to write text")
             let sel = Selecao(texto: texto, editavel: true, appID: nil, gatilho: .atalho)
             if modo == "ias" { controlador.janela.mostrar(.assistentes(Assistente.allCases), em: area); return }
             // Entrega de verdade, para testar: --amostra mandar-claude "texto" [--web].
@@ -75,15 +75,15 @@ final class Delegado: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let i = m.addItem(withTitle: t, action: s, keyEquivalent: k)
             i.target = self; i.state = ligado ? .on : .off; return i
         }
-        _ = add("Ativada", #selector(alternar), ligado: aj.ativo)
+        _ = add(L("Ativada", "On"), #selector(alternar), ligado: aj.ativo)
         if let app = NSWorkspace.shared.frontmostApplication, let id = app.bundleIdentifier {
-            let i = add("Não aparecer em \(app.localizedName ?? id)", #selector(excluir(_:)),
+            let i = add(L("Não aparecer em \(app.localizedName ?? id)", "Hide in \(app.localizedName ?? id)"), #selector(excluir(_:)),
                         ligado: aj.appsExcluidos.contains(id))
             i.representedObject = id
         }
         m.addItem(.separator())
-        _ = add("Ajustes…", #selector(abrirAjustes), ",")
-        _ = add("Sair da Barrinha", #selector(sair), "q")
+        _ = add(L("Ajustes…", "Settings…"), #selector(abrirAjustes), ",")
+        _ = add(L("Sair da Barrinha", "Quit Bluemark"), #selector(sair), "q")
     }
 
     @objc private func alternar() { Ajustes.shared.ativo.toggle() }
@@ -96,7 +96,7 @@ final class Delegado: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func abrirAjustes() {
         if janelaAjustes == nil {
             let j = NSWindow(contentViewController: NSHostingController(rootView: TelaDeAjustes()))
-            j.title = "Ajustes da Barrinha"
+            j.title = L("Ajustes da Barrinha", "Bluemark Settings")
             j.styleMask = [.titled, .closable]
             j.isReleasedWhenClosed = false
             j.center()

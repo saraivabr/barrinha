@@ -10,14 +10,14 @@ public enum Fala {
         for f in frases {
             let palavras = f.split(separator: " ").map(String.init)
             let folego = f.split(whereSeparator: { ",;:—".contains($0) }).map { $0.split(separator: " ").count }.max() ?? 0
-            if folego > 16 { r.append(.init(trecho: resumo(palavras), motivo: "\(folego) palavras sem pausa para respirar")) }
+            if folego > 16 { r.append(.init(trecho: resumo(palavras), motivo: L("\(folego) palavras sem pausa para respirar", "\(folego) words with no pause to breathe"))) }
             for p in palavras where p.filter(\.isLetter).count >= 14 {
-                r.append(.init(trecho: p.trimmingCharacters(in: .punctuationCharacters), motivo: "Palavra longa; troque por uma mais simples"))
+                r.append(.init(trecho: p.trimmingCharacters(in: .punctuationCharacters), motivo: L("Palavra longa; troque por uma mais simples", "Long word; try a simpler one")))
             }
             for (a, b) in zip(palavras, palavras.dropFirst()) {
                 let x = a.lowercased().filter(\.isLetter), y = b.lowercased().filter(\.isLetter)
                 if x.count > 4, y.count > 4, x.suffix(4) == y.suffix(4) {
-                    r.append(.init(trecho: "\(a) \(b)", motivo: "Eco: duas palavras com o mesmo final"))
+                    r.append(.init(trecho: "\(a) \(b)", motivo: L("Eco: duas palavras com o mesmo final", "Echo: two words with the same ending")))
                 }
             }
         }
@@ -29,7 +29,7 @@ public enum Fala {
 }
 
 public enum Busca {
-    static let vazias: Set<String> = ["para", "com", "que", "uma", "por", "mais", "isso", "esse", "essa", "este", "esta", "como", "dos", "das", "nos", "nas", "seu", "sua", "você", "voce", "não", "nao", "quando", "porque", "muito", "sobre", "tem", "ser", "são", "the", "and", "foi", "vai"]
+    static let vazias: Set<String> = ["para", "com", "que", "uma", "por", "mais", "isso", "esse", "essa", "este", "esta", "como", "dos", "das", "nos", "nas", "seu", "sua", "você", "voce", "não", "nao", "quando", "porque", "muito", "sobre", "tem", "ser", "são", "the", "and", "for", "with", "that", "this", "you", "your", "have", "from", "are", "was", "not", "but", "what", "when", "about", "they", "will", "can", "foi", "vai"]
 
     public static func termos(_ t: String) -> [String] {
         var v = Set<String>()

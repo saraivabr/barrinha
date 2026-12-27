@@ -37,7 +37,7 @@ final class Ajustes: ObservableObject {
         noNavegador = Set((d.stringArray(forKey: "noNavegador") ?? []).compactMap(Assistente.init))
         busca = d.string(forKey: "busca") ?? "https://www.google.com/search?q=***"
         terminalID = d.string(forKey: "terminalID") ?? "com.apple.Terminal"
-        idioma = d.string(forKey: "idioma") ?? "pt"
+        idioma = d.string(forKey: "idioma") ?? L("pt", "en")
     }
 
     var abreNoLogin: Bool {

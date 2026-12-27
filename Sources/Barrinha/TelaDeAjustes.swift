@@ -10,9 +10,9 @@ struct TelaDeAjustes: View {
 
     var body: some View {
         TabView(selection: $aba) {
-            geral.tabItem { Label("Geral", systemImage: "gearshape") }.tag(0)
-            acoes.tabItem { Label("Ações", systemImage: "square.grid.2x2") }.tag(1)
-            ias.tabItem { Label("IAs", systemImage: "arrow.up.message") }.tag(2)
+            geral.tabItem { Label(L("Geral", "General"), systemImage: "gearshape") }.tag(0)
+            acoes.tabItem { Label(L("Ações", "Actions"), systemImage: "square.grid.2x2") }.tag(1)
+            ias.tabItem { Label(L("IAs", "AIs"), systemImage: "arrow.up.message") }.tag(2)
             apps.tabItem { Label("Apps", systemImage: "nosign") }.tag(3)
         }
         .frame(width: 460, height: 470)
@@ -21,38 +21,38 @@ struct TelaDeAjustes: View {
 
     private var geral: some View {
         Form {
-            Section("Permissão") {
+            Section(L("Permissão", "Permission")) {
                 HStack {
-                    Label(permitido ? "Acessibilidade liberada" : "Falta liberar a Acessibilidade",
+                    Label(permitido ? L("Acessibilidade liberada", "Accessibility is on") : L("Falta liberar a Acessibilidade", "Accessibility is off"),
                           systemImage: permitido ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(permitido ? .green : .orange)
                     Spacer()
                     if !permitido {
-                        Button("Liberar…") {
+                        Button(L("Liberar…", "Turn on…")) {
                             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                         }
                     }
                 }
             }
             Section {
-                Toggle("Aparecer ao selecionar texto", isOn: $a.ativo)
-                Toggle("Abrir ao iniciar o Mac", isOn: Binding(get: { a.abreNoLogin }, set: { a.abreNoLogin = $0 }))
-                LabeledContent("Chamar pelo teclado", value: "⌃⌥P")
+                Toggle(L("Aparecer ao selecionar texto", "Show when I select text"), isOn: $a.ativo)
+                Toggle(L("Abrir ao iniciar o Mac", "Open at login"), isOn: Binding(get: { a.abreNoLogin }, set: { a.abreNoLogin = $0 }))
+                LabeledContent(L("Chamar pelo teclado", "Keyboard shortcut"), value: "⌃⌥P")
             }
             Section {
                 Picker("Terminal", selection: $a.terminalID) {
                     ForEach(Ajustes.terminais.filter { Ajustes.instalado($0.id) }, id: \.id) { Text($0.nome).tag($0.id) }
                 }
-                Picker("Traduzir para", selection: $a.idioma) {
-                    Text("Português").tag("pt"); Text("Inglês").tag("en"); Text("Espanhol").tag("es")
+                Picker(L("Traduzir para", "Translate to"), selection: $a.idioma) {
+                    Text(L("Português", "Portuguese")).tag("pt"); Text(L("Inglês", "English")).tag("en"); Text(L("Espanhol", "Spanish")).tag("es")
                 }
-                LabeledContent("Regras do Guardião") {
-                    Button("Editar…") {
+                LabeledContent(L("Regras do Guardião", "Guardian rules")) {
+                    Button(L("Editar…", "Edit…")) {
                         NSWorkspace.shared.open([Pasta.regras], withApplicationAt: URL(fileURLWithPath: "/System/Applications/TextEdit.app"),
                                                 configuration: NSWorkspace.OpenConfiguration())
                     }
                 }
-                TextField("Busca (*** = texto)", text: $a.busca)
+                TextField(L("Busca (*** = texto)", "Search (*** = text)"), text: $a.busca)
             }
         }
         .formStyle(.grouped)
@@ -60,7 +60,7 @@ struct TelaDeAjustes: View {
 
     private var acoes: some View {
         VStack(alignment: .leading) {
-            Text("Marque o que aparece na barra e arraste para mudar a ordem.").foregroundStyle(.secondary)
+            Text(L("Marque o que aparece na barra e arraste para mudar a ordem.", "Check what appears in the bar and drag to change the order.")).foregroundStyle(.secondary)
             List {
                 ForEach(a.ordem) { x in
                     Toggle(isOn: Binding(get: { a.ligadas.contains(x) },
@@ -84,11 +84,11 @@ struct TelaDeAjustes: View {
                             IconeDaIA(a: x)
                             Text(x.titulo)
                             Spacer()
-                            if Entrega.app(x) == nil { Text("Navegador").foregroundStyle(.secondary) } else {
-                                Picker("Onde abrir o \(x.titulo)", selection: Binding(
+                            if Entrega.app(x) == nil { Text(L("Navegador", "Browser")).foregroundStyle(.secondary) } else {
+                                Picker(L("Onde abrir o \(x.titulo)", "Where to open \(x.titulo)"), selection: Binding(
                                     get: { a.noNavegador.contains(x) },
                                     set: { if $0 { a.noNavegador.insert(x) } else { a.noNavegador.remove(x) } })) {
-                                    Text("App").tag(false); Text("Navegador").tag(true)
+                                    Text("App").tag(false); Text(L("Navegador", "Browser")).tag(true)
                                 }
                                 .labelsHidden().fixedSize()
                             }
@@ -96,7 +96,7 @@ struct TelaDeAjustes: View {
                     }
                 }
             } footer: {
-                Text("O texto vai para a conta em que você já entrou e espera o seu Enter. Com uma só IA ligada, o botão manda direto para ela.")
+                Text(L("O texto vai para a conta em que você já entrou e espera o seu Enter. Com uma só IA ligada, o botão manda direto para ela.", "The text goes to the account you are already signed in to and waits for you to press Enter. With only one AI on, the button sends straight to it."))
                     .foregroundStyle(.secondary)
             }
         }
@@ -105,18 +105,18 @@ struct TelaDeAjustes: View {
 
     private var apps: some View {
         VStack(alignment: .leading) {
-            Text("A barra não aparece sozinha nestes apps. O atalho continua funcionando.").foregroundStyle(.secondary)
+            Text(L("A barra não aparece sozinha nestes apps. O atalho continua funcionando.", "The bar does not show up by itself in these apps. The shortcut still works.")).foregroundStyle(.secondary)
             List {
                 ForEach(a.appsExcluidos, id: \.self) { id in
                     HStack {
                         Text(NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)?
                             .deletingPathExtension().lastPathComponent ?? id)
                         Spacer()
-                        Button("Remover") { a.appsExcluidos.removeAll { $0 == id } }
+                        Button(L("Remover", "Remove")) { a.appsExcluidos.removeAll { $0 == id } }
                     }
                 }
             }
-            Button("Adicionar app…") {
+            Button(L("Adicionar app…", "Add app…")) {
                 let p = NSOpenPanel()
                 p.directoryURL = URL(fileURLWithPath: "/Applications")
                 p.allowedContentTypes = [.application]

@@ -1,3 +1,4 @@
+import BarrinhaCore
 import Foundation
 
 /// Tudo o que é pessoal mora em `config.json`, na pasta do app, nunca no código.
@@ -34,5 +35,5 @@ struct Config: Decodable {
         do { return try JSONDecoder().decode(Config.self, from: d) } catch { NSLog("Barrinha: config.json inválido: \(error)"); return Config() }
     }()
     static func caminho(_ p: String) -> URL { URL(fileURLWithPath: (p as NSString).expandingTildeInPath) }
-    var nomeDoAgente: String { agente?.nome ?? "agente" }
+    var nomeDoAgente: String { agente?.nome ?? L("agente", "my agent") }
 }

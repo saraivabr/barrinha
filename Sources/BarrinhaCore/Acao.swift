@@ -10,23 +10,23 @@ public enum Acao: String, CaseIterable, Codable, Identifiable {
 
     public var titulo: String {
         switch self {
-        case .ortografia: return "Ortografia"
-        case .buscar: return "Buscar"
-        case .terminal: return "Rodar no Terminal"
-        case .abrirLink: return "Abrir link"
-        case .traduzir: return "Traduzir"
-        case .explicar: return "Explicar"
-        case .mandarIA: return "Mandar para uma IA"
-        case .recortar: return "Recortar"
-        case .copiar: return "Copiar"
-        case .colar: return "Colar"
-        case .mostrarArquivo: return "Mostrar no Finder"
-        case .dicionario: return "Dicionário"
-        case .abrirNoNavegador: return "Abrir no navegador"
-        case .maiusculas: return "MAIÚSCULAS"
-        case .minusculas: return "minúsculas"
-        case .capitalizar: return "Iniciais Maiúsculas"
-        case .colarSemFormato: return "Colar sem formatação"
+        case .ortografia: return L("Ortografia", "Spelling")
+        case .buscar: return L("Buscar", "Search")
+        case .terminal: return L("Rodar no Terminal", "Run in Terminal")
+        case .abrirLink: return L("Abrir link", "Open link")
+        case .traduzir: return L("Traduzir", "Translate")
+        case .explicar: return L("Explicar", "Explain")
+        case .mandarIA: return L("Mandar para uma IA", "Send to an AI")
+        case .recortar: return L("Recortar", "Cut")
+        case .copiar: return L("Copiar", "Copy")
+        case .colar: return L("Colar", "Paste")
+        case .mostrarArquivo: return L("Mostrar no Finder", "Show in Finder")
+        case .dicionario: return L("Dicionário", "Dictionary")
+        case .abrirNoNavegador: return L("Abrir no navegador", "Open in browser")
+        case .maiusculas: return L("MAIÚSCULAS", "UPPERCASE")
+        case .minusculas: return L("minúsculas", "lowercase")
+        case .capitalizar: return L("Iniciais Maiúsculas", "Capitalize Words")
+        case .colarSemFormato: return L("Colar sem formatação", "Paste without formatting")
         }
     }
 

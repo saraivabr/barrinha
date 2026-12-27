@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/assets/barrinha.gif" width="100%" alt="Bluemark reacting to selected text on a Mac: a promise, a destructive command and a password"></p>
+<p align="center"><img src="docs/assets/bluemark.png" width="100%" alt="Three selected texts, each with the Bluemark bar above it: a promise offers Remind me, a command that deletes offers Rehearse, and a password offers Keep in vault"></p>
 
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#what-leaves-your-mac">What leaves your Mac</a> ·
   <a href="#fifteen-tools-one-gesture">The 15 tools</a> ·
-  <a href="#help-it-speak-your-language">Help translate</a> ·
+  <a href="docs/CONFIGURE.md">Make it yours</a> ·
   <a href="README.md">Português</a>
 </p>
 
@@ -20,29 +20,29 @@ Bluemark is a free, open source Mac app that reads what you marked and offers on
 
 | You select | It notices | It offers |
 |---|---|---|
-| "I'll send the proposal tomorrow" * | a promise | **Remind me** |
+| "I'll send the proposal tomorrow" | a promise | **Remind me** |
 | `rm -rf old-photos` | a command that deletes | **Rehearse** before you run it |
 | a password | a secret | **Keep it in the vault** |
 | "Delivered in 24 hours" | it breaks a rule you wrote | **1 rule** |
 
 Copy, paste, translate, explain, search and fix are there too, one click away.
 
-> **Read this first:** the app is in **Brazilian Portuguese** for now. It is called **Barrinha** ("little bar") in Brazil, and that is the name you will see on the download, the icon and the menus. \* Promises are only recognized in Portuguese. [You can help change that](#help-it-speak-your-language).
+It speaks English and Brazilian Portuguese, following your Mac. In Portuguese it is called **Barrinha**, "little bar". It recognizes promises, passwords and phone numbers in both languages at once.
 
 ## Install
 
-### [Download for Mac](https://github.com/saraivabr/barrinha/releases/latest/download/Barrinha.dmg)
+### [Download for Mac](https://github.com/saraivabr/barrinha/releases/latest/download/Bluemark.dmg)
 
-Apple Silicon and Intel, macOS 14 or later. Open the file and drag Barrinha to Applications.
+Apple Silicon and Intel, macOS 14 or later. Open the file and drag Bluemark to Applications.
 
 **The first time**, macOS says it could not verify the app. That is expected: it does not have Apple's paid certificate yet.
 
 1. Close the warning, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
-2. On the same screen, open **Accessibility** and turn Barrinha on. This is what lets it read your selection.
+2. On the same screen, open **Accessibility** and turn Bluemark on. This is what lets it read your selection.
 
 Now select any text, or press **⌃⌥P**.
 
-The installer is built by GitHub from this code. Check yours: `gh attestation verify Barrinha.dmg --repo saraivabr/barrinha`
+The installer is built by GitHub from this code. Check yours: `gh attestation verify Bluemark.dmg --repo saraivabr/barrinha`
 
 <details>
 <summary>Build it yourself</summary>
@@ -55,6 +55,8 @@ cd barrinha
 ./montar.sh --instalar
 open ~/Applications/Barrinha.app
 ```
+
+The project keeps its original name in the code, so the file is `Barrinha.app`; Finder shows it as Bluemark on a Mac in English.
 
 After an update or a rebuild, macOS treats it as a new app: remove it from the Accessibility list and add it again.
 </details>
@@ -99,20 +101,17 @@ No server, no sign-up, no analytics. Secret detection covers common formats, not
 | Rehearsal | what a command does, before you run it |
 | Pass the baton | a summary to continue in another AI |
 
-Several of the AI tools need [Claude Code](https://claude.com/claude-code) installed and signed in. Hear it first needs an ElevenLabs account. The bar, detection and vault need nothing.
+Several of the AI tools need [Claude Code](https://claude.com/claude-code) installed and signed in. Hear it first needs an ElevenLabs account. The bar, detection and vault need nothing. [Set up your rules, your agent and your voice](docs/CONFIGURE.md).
 
-## Help it speak your language
+## Help it notice more
 
-The most useful contributions right now:
-
-- **English interface.** The strings live in [`Sources/Barrinha`](Sources/Barrinha).
-- **Promises in English**, such as "I'll send it tomorrow". The rules live in [`Sources/BarrinhaCore`](Sources/BarrinhaCore).
 - **Tell us [what you select every day](https://github.com/saraivabr/barrinha/issues)** that your Mac ignores. No code needed.
+- **Teach it a new pattern.** The rules live in [`Detector.swift`](Sources/BarrinhaCore/Detector.swift), with tests for both languages.
+- **Fix our English.** Every text sits next to its Portuguese pair: `L("Lembrar", "Remind me")`.
 
 ## When not to use it
 
 - **You want something polished and supported today.** [PopClip](https://www.popclip.app) has been around for more than ten years, has hundreds of extensions, and popularized the selection bar.
-- **You need an interface in English today.**
 - **You are on Windows or Linux.** This version is made for macOS, and has only been tested on macOS 26.
 
 Bluemark was written from scratch, in Swift with zero dependencies. It is not affiliated with Apple, PopClip or any other company named Bluemark.

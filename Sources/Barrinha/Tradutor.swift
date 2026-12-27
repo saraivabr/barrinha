@@ -1,3 +1,4 @@
+import BarrinhaCore
 import Foundation
 import NaturalLanguage
 import Translation
@@ -10,8 +11,8 @@ enum Tradutor {
         let r = NLLanguageRecognizer()
         r.processString(texto)
         guard let origem = r.dominantLanguage?.rawValue else { throw Falha.semIdioma }
-        // Já está no idioma de destino? Vai para o inglês (ou para o português).
-        let alvo = origem.hasPrefix(destino) ? (destino == "en" ? "pt" : "en") : destino
+        // Já está no idioma de destino? Vai para o inglês; de inglês, para o português ou, no app em inglês, para o espanhol.
+        let alvo = origem.hasPrefix(destino) ? (destino == "en" ? L("pt", "es") : "en") : destino
         guard #available(macOS 26.0, *) else { throw Falha.semIdioma }
         let de = Locale.Language(identifier: origem), para = Locale.Language(identifier: alvo)
         guard await LanguageAvailability().status(from: de, to: para) == .installed else { throw Falha.semIdioma }

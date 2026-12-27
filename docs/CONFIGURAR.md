@@ -1,5 +1,7 @@
 # Deixe do seu jeito
 
+[English](CONFIGURE.md)
+
 Tudo fica em `~/Library/Application Support/Barrinha/`. Nada disso vai para o repositório.
 
 ## As suas regras

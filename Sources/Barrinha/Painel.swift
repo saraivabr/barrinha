@@ -46,7 +46,7 @@ struct VistaDoPainel: View {
     private var inicio: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text(e.texto.isEmpty ? "Nada selecionado" : "“\(Segredos.contem(e.texto) ? "••••••••" : e.texto.replacingOccurrences(of: "\n", with: " "))”")
+                Text(e.texto.isEmpty ? L("Nada selecionado", "Nothing selected") : "“\(Segredos.contem(e.texto) ? "••••••••" : e.texto.replacingOccurrences(of: "\n", with: " "))”")
                     .font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 0)
                 fechar
@@ -54,7 +54,7 @@ struct VistaDoPainel: View {
             .padding(.horizontal, 8)
             ForEach(Recurso.Grupo.allCases) { g in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(g.rawValue).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 8)
+                    Text(g.titulo).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 8)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible())], spacing: 0) {
                         ForEach(g.recursos) { r in
                             let ok = r.disponivel(para: e.texto)
@@ -63,7 +63,7 @@ struct VistaDoPainel: View {
                                     Selo(simbolo: r.simbolo, cor: g.cor)
                                     Text(r.nomeNaTela).font(.system(size: 13, weight: .medium)).lineLimit(1)
                                     if r == .laco, !e.laco.isEmpty { contador("\(e.laco.count)") }
-                                    if r == .fazIgual, e.antes != nil { contador(e.depois == nil ? "2/3" : "pronto") }
+                                    if r == .fazIgual, e.antes != nil { contador(e.depois == nil ? "2/3" : L("pronto", "ready")) }
                                 }
                             }
                             .opacity(ok ? 1 : 0.4).help(r.descricao)
@@ -80,14 +80,14 @@ struct VistaDoPainel: View {
     }
     private var fechar: some View {
         Button { e.fechar() } label: { Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(.tertiary) }
-            .buttonStyle(.plain).help("Fechar").accessibilityLabel("Fechar")
+            .buttonStyle(.plain).help(L("Fechar", "Close")).accessibilityLabel(L("Fechar", "Close"))
     }
 
     private func ficha(_ c: Cartao) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 9) {
                 Button { e.voltar() } label: { Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold)).frame(width: 24, height: 26).contentShape(Rectangle()) }
-                    .buttonStyle(.plain).help("Voltar").accessibilityLabel("Voltar")
+                    .buttonStyle(.plain).help(L("Voltar", "Back")).accessibilityLabel(L("Voltar", "Back"))
                 Selo(simbolo: c.recurso.simbolo, cor: c.recurso.grupo.cor)
                 Text(c.recurso.nomeNaTela).font(.system(size: 15, weight: .semibold))
                 Spacer(); fechar

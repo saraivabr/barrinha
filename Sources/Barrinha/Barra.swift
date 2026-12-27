@@ -65,14 +65,14 @@ struct Sugestao: Equatable {
 
     init?(_ t: Tipo) {
         switch t {
-        case .segredo: (recurso, rotulo) = (.cofre, "Guardar no cofre")
-        case .violaRegra(let n): (recurso, rotulo) = (.guardiao, n == 1 ? "1 regra" : "\(n) regras")
-        case .telefone: (recurso, rotulo) = (.destino, "Telefone")
-        case .perfil: (recurso, rotulo) = (.destino, "Perfil")
-        case .erro: (recurso, rotulo) = (.destino, "Diagnosticar")
-        case .comando: (recurso, rotulo) = (.ensaio, "Ensaiar")
-        case .promessa: (recurso, rotulo) = (.promessa, "Lembrar")
-        case .prosa: (recurso, rotulo) = (.agente, Config.atual.agente?.nome ?? "Agente")
+        case .segredo: (recurso, rotulo) = (.cofre, L("Guardar no cofre", "Keep in vault"))
+        case .violaRegra(let n): (recurso, rotulo) = (.guardiao, n == 1 ? L("1 regra", "1 rule") : L("\(n) regras", "\(n) rules"))
+        case .telefone: (recurso, rotulo) = (.destino, L("Telefone", "Phone"))
+        case .perfil: (recurso, rotulo) = (.destino, L("Perfil", "Profile"))
+        case .erro: (recurso, rotulo) = (.destino, L("Diagnosticar", "Diagnose"))
+        case .comando: (recurso, rotulo) = (.ensaio, L("Ensaiar", "Rehearse"))
+        case .promessa: (recurso, rotulo) = (.promessa, L("Lembrar", "Remind me"))
+        case .prosa: (recurso, rotulo) = (.agente, Config.atual.agente?.nome ?? L("Agente", "Agent"))
         case .curto: return nil
         }
     }
@@ -111,15 +111,15 @@ struct VistaDaBarra: View {
                     }
                 }
                 Divider().frame(height: 16).padding(.horizontal, 3)
-                BotaoDaBarra(dica: "Todas as ferramentas", acao: { m.abrirPainel() }) {
+                BotaoDaBarra(dica: L("Todas as ferramentas", "All tools"), acao: { m.abrirPainel() }) {
                     Image(systemName: "sparkles").foregroundStyle(Color.accentColor)
                 }
             }
         case .sugestoes(let s):
             HStack(spacing: 1) {
                 botaoVoltar
-                if s.isEmpty { Text("Sem sugestões").foregroundStyle(.secondary).padding(.trailing, 10) }
-                ForEach(s, id: \.self) { p in BotaoDaBarra(dica: "Trocar por \(p)", acao: { m.escolher(p) }) { Text(p) } }
+                if s.isEmpty { Text(L("Sem sugestões", "No suggestions")).foregroundStyle(.secondary).padding(.trailing, 10) }
+                ForEach(s, id: \.self) { p in BotaoDaBarra(dica: L("Trocar por \(p)", "Replace with \(p)"), acao: { m.escolher(p) }) { Text(p) } }
             }
         case .navegadores(let apps):
             HStack(spacing: 1) {
@@ -134,7 +134,7 @@ struct VistaDaBarra: View {
             HStack(spacing: 1) {
                 botaoVoltar
                 ForEach(ias) { a in
-                    BotaoDaBarra(dica: "Mandar para o \(a.titulo)", acao: { m.mandarPara(a) }) {
+                    BotaoDaBarra(dica: L("Mandar para o \(a.titulo)", "Send to \(a.titulo)"), acao: { m.mandarPara(a) }) {
                         HStack(spacing: 5) { IconeDaIA(a: a); Text(a.titulo) }
                     }
                 }
@@ -148,8 +148,8 @@ struct VistaDaBarra: View {
                 }
                 HStack(spacing: 1) {
                     botaoVoltar
-                    BotaoDaBarra(dica: "Copiar", acao: { m.copiar(t) }) { Text("Copiar") }
-                    if troca && m.editavel { BotaoDaBarra(dica: "Trocar o texto pela tradução", acao: { m.escolher(t) }) { Text("Substituir") } }
+                    BotaoDaBarra(dica: L("Copiar", "Copy"), acao: { m.copiar(t) }) { Text(L("Copiar", "Copy")) }
+                    if troca && m.editavel { BotaoDaBarra(dica: L("Trocar o texto pela tradução", "Replace the text with the translation"), acao: { m.escolher(t) }) { Text(L("Substituir", "Replace")) } }
                 }
             }
         case .aviso(let t):
@@ -158,7 +158,7 @@ struct VistaDaBarra: View {
     }
 
     private var botaoVoltar: some View {
-        BotaoDaBarra(dica: "Voltar", acao: { m.voltar() }) { Image(systemName: "chevron.left") }
+        BotaoDaBarra(dica: L("Voltar", "Back"), acao: { m.voltar() }) { Image(systemName: "chevron.left") }
     }
 }
 
