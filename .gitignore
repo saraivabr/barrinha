@@ -5,3 +5,5 @@ STATUS.md
 config.json
 *.key
 .env*
+bin/
+obj/

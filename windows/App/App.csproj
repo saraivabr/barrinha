@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>Barrinha</AssemblyName>
+    <RootNamespace>Barrinha.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Barrinha.ico</ApplicationIcon>
+    <!-- O modo de DPI vem do manifesto, porque a janela é WPF. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WinForms entra só pelo ícone perto do relógio. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <ProjectReference Include="../Nucleo/Nucleo.csproj" />
+    <EmbeddedResource Include="../../recursos/regras.json" LogicalName="regras.json" />
+  </ItemGroup>
+</Project>

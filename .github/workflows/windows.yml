@@ -1,0 +1,46 @@
+name: windows
+# Testa em um Windows de verdade: seleciona com o mouse, clica na barra e guarda as fotos.
+# Uma tag windows-vX.Y.Z publica o .exe como pré-lançamento, sem mexer no "latest" do Mac.
+on:
+  push:
+    branches: [main, windows]
+    tags: ["windows-v*.*.*"]
+    paths: ["windows/**", "casos/**", "recursos/regras.json", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", "casos/**", "recursos/regras.json", ".github/workflows/windows.yml"]
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - run: dotnet run --project windows/Testes
+      - run: dotnet publish windows/App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o saida
+      - run: dotnet build windows/Prova -c Release -o prova
+      - name: Usa a Barrinha com o mouse
+        timeout-minutes: 5
+        run: ./prova/Prova.exe "$pwd/saida/Barrinha.exe" "$pwd/fotos"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: fotos, path: fotos, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: saida/Barrinha.exe }
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/windows-v')
+    needs: prova
+    runs-on: ubuntu-latest
+    permissions: { contents: write, id-token: write, attestations: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app }
+      - uses: actions/attest-build-provenance@v2
+        with: { subject-path: Barrinha.exe }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sha256sum Barrinha.exe > Barrinha.exe.sha256
+          gh release create "$GITHUB_REF_NAME" --prerelease --latest=false --title "Barrinha para Windows ${GITHUB_REF_NAME#windows-v} (experimental)" --notes-file ".github/notas/$GITHUB_REF_NAME.md" Barrinha.exe Barrinha.exe.sha256

@@ -1,0 +1,16 @@
+[
+  { "texto": "@ana.costa", "tipo": "perfil" },
+  { "texto": "zsh: command not found: abc", "tipo": "erro" },
+  { "texto": "git push origin main", "tipo": "comando" },
+  { "texto": "rm -rf fotos-antigas", "tipo": "comando" },
+  { "texto": "Elias, te mando a proposta amanhã", "tipo": "promessa" },
+  { "texto": "Hoje a maioria das empresas ainda não usa IA direito", "tipo": "prosa" },
+  { "texto": "bom dia", "tipo": "curto" },
+  { "texto": "(11) 98765-4321", "tipo": "telefone" },
+  { "texto": "+55 11 98765-4321", "tipo": "telefone" },
+  { "texto": "12345678909", "tipo": "curto" },
+  { "texto": "senha: girassol-4821", "tipo": "segredo" },
+  { "texto": "postgres://eu:segredo9@host/db", "tipo": "segredo" },
+  { "texto": "a senha do sucesso é constância", "tipo": "prosa" },
+  { "texto": "https://exemplo.com/pagina", "tipo": "prosa" }
+]
